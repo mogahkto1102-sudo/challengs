@@ -599,6 +599,64 @@
     #backToPuzzlesBtn { display: none; width: 100%; justify-content: center; margin-bottom: 10px; }
     body[data-view="shop"] #backToPuzzlesBtn { display: inline-flex; }
   </style>
+  <style>
+    /* ===== Added: big board on the puzzles screen (nothing above was changed) ===== */
+    body[data-view="game"] .app { max-width: min(1400px, 100%) !important; }
+    body[data-view="game"] .board-wrap { max-width: 100%; }
+
+    /* phone: use every pixel of width */
+    body[data-device="phone"][data-view="game"] { padding: 4px; }
+    body[data-device="phone"][data-view="game"] main.card { padding: 8px; }
+
+    /* wide screens (desktop / tablet landscape): board on the left, controls in a column on the right */
+    @media (min-width: 900px) and (min-aspect-ratio: 11/10) {
+      body[data-view="game"]:not([data-device="phone"]) main.card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(290px, 350px);
+        grid-template-rows: repeat(6, auto) 1fr;
+        column-gap: 22px;
+        align-items: start;
+      }
+      body[data-view="game"]:not([data-device="phone"]) main.card > * { grid-column: 2; }
+      body[data-view="game"]:not([data-device="phone"]) main.card > .board-wrap {
+        grid-column: 1; grid-row: 1 / -1; justify-self: center; align-self: start;
+        width: 100%; margin: 0;
+        max-width: min(100%, calc(100vh - 170px));
+      }
+      body[data-view="game"]:not([data-device="phone"]) .hud { grid-template-columns: repeat(2, 1fr); }
+      body[data-view="game"]:not([data-device="phone"]) .stage-banner { flex-direction: column; align-items: flex-start; gap: 3px; }
+      body[data-view="game"]:not([data-device="phone"]) .powerups-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* scale tile content with the (now much larger) board */
+    @supports (container-type: inline-size) {
+      body[data-view="game"] .board-wrap { container-type: inline-size; }
+      body[data-view="game"] .cell,
+      body[data-view="game"] .cell.slide-tile {
+        font-size: clamp(1rem, calc(100cqw / var(--cols, 4) * 0.36), 5rem);
+      }
+    }
+  </style>
+  <style>
+    /* ===== Added: phone - compact the controls above the board so the whole board is visible ===== */
+    body[data-device="phone"][data-view="game"] header.topbar { padding: 8px; }
+    body[data-device="phone"][data-view="game"] header.topbar .brand { display: none; }
+    body[data-device="phone"][data-view="game"] .controls-row button { min-height: 36px; }
+    body[data-device="phone"][data-view="game"] .mode-pills { gap: 5px; margin-bottom: 6px; }
+    body[data-device="phone"][data-view="game"] .mode-pill {
+      flex: 1 1 calc(25% - 5px); justify-content: center; text-align: center;
+      min-height: 40px; padding: 4px 2px; font-size: 0.68rem; line-height: 1.25; border-radius: 12px;
+    }
+    body[data-device="phone"][data-view="game"] .level-nav { flex-wrap: nowrap; gap: 6px; margin-bottom: 6px; }
+    body[data-device="phone"][data-view="game"] .level-nav .controls-row { flex-wrap: nowrap; gap: 4px; }
+    body[data-device="phone"][data-view="game"] .level-nav .controls-row button { padding: 4px 10px; }
+    body[data-device="phone"][data-view="game"] .level-nav strong { font-size: 0.8rem; }
+    body[data-device="phone"][data-view="game"] .jump-box input { width: 60px; }
+    body[data-device="phone"][data-view="game"] .jump-box button { padding: 6px 8px; }
+    body[data-device="phone"][data-view="game"] .hud { margin-bottom: 6px; }
+    body[data-device="phone"][data-view="game"] .stage-banner { padding: 4px 10px; margin-bottom: 8px; }
+    body[data-device="phone"][data-view="game"] #stageInfo { display: none; }
+  </style>
 </head>
 <body>
   <div class="app">
@@ -2618,6 +2676,21 @@
       }, true);
 
       setView("game");
+    })();
+  </script>
+  <!-- Added: tells the CSS how many columns the board has, so tile content scales with the board size -->
+  <script>
+    (function () {
+      "use strict";
+      var grid = document.getElementById("grid");
+      var wrap = document.getElementById("boardWrap");
+      if (!grid || !wrap) return;
+      function syncCols() {
+        var n = Math.round(Math.sqrt(grid.children.length));
+        if (n > 0) wrap.style.setProperty("--cols", n);
+      }
+      try { new MutationObserver(syncCols).observe(grid, { childList: true }); } catch (_) {}
+      syncCols();
     })();
   </script>
 </body>
