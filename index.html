@@ -591,16 +591,13 @@
     .menu-btn { padding: 8px 10px; }
   </style>
   <style>
-    /* ===== Added: "go to section" feedback (nothing above was changed) ===== */
-    @keyframes navFlash {
-      0%   { box-shadow: 0 0 0 0 var(--primary), 0 12px 32px rgba(0,0,0,0.38); }
-      30%  { box-shadow: 0 0 0 4px var(--primary), 0 0 30px var(--primary); }
-      100% { box-shadow: 0 0 0 0 transparent, 0 12px 32px rgba(0,0,0,0.38); }
-    }
-    .nav-flash { animation: navFlash 1.1s ease-out 1; }
-    @media (prefers-reduced-motion: reduce) {
-      .nav-flash { animation: none; outline: 2px solid var(--primary); }
-    }
+    /* ===== Added: single-view mode - puzzles only / shop only (nothing above was changed) ===== */
+    body[data-view="game"] aside.card { display: none; }
+    body[data-view="shop"] main.card { display: none; }
+    body[data-view] .app { grid-template-columns: 1fr !important; max-width: 720px !important; }
+    body[data-device="phone"][data-view] .app { max-width: 520px !important; }
+    #backToPuzzlesBtn { display: none; width: 100%; justify-content: center; margin-bottom: 10px; }
+    body[data-view="shop"] #backToPuzzlesBtn { display: inline-flex; }
   </style>
 </head>
 <body>
@@ -2569,47 +2566,58 @@
       openMenu();
     })();
   </script>
-  <!-- Added: every navigation button now takes you to its section (shop / board) -->
+  <!-- Added: Start opens the puzzles only, Shop opens the shop only -->
   <script>
     (function () {
       "use strict";
       function $(id) { return document.getElementById(id); }
+      function lang() { return document.documentElement.lang === "en" ? "en" : "ar"; }
+      function on(el, fn) { if (el) el.addEventListener("click", fn); }
 
-      function flash(el) {
-        el.classList.remove("nav-flash");
-        void el.offsetWidth;
-        el.classList.add("nav-flash");
-        clearTimeout(el._flashT);
-        el._flashT = setTimeout(function () { el.classList.remove("nav-flash"); }, 1300);
+      var T = { ar: "🧩 العودة للألغاز", en: "🧩 Back to puzzles" };
+
+      function setView(v) {
+        document.body.setAttribute("data-view", v);
+        try { window.scrollTo(0, 0); } catch (_) {}
       }
+      function game() { setView("game"); }
+      function shop() { setView("shop"); }
 
-      /* scroll the section into view if it is off-screen, then flash it so you see where you landed */
-      function goTo(el, alwaysFlash) {
-        if (!el) return;
-        var r = el.getBoundingClientRect();
-        var vh = window.innerHeight || document.documentElement.clientHeight || 0;
-        var need = r.top < 0 || r.top > vh * 0.5;
-        if (need) {
-          var y = window.pageYOffset || document.documentElement.scrollTop || 0;
-          var top = Math.max(0, r.top + y - 8);
-          try { window.scrollTo({ top: top, behavior: "smooth" }); } catch (_) { window.scrollTo(0, top); }
-        }
-        if (need || alwaysFlash) flash(el);
-      }
+      /* "back to puzzles" button at the top of the shop screen */
+      var side = document.querySelector("aside.card");
+      var back = document.createElement("button");
+      back.id = "backToPuzzlesBtn";
+      back.type = "button";
+      back.className = "primary";
+      back.onclick = game;
+      function refreshBack() { back.textContent = T[lang()]; }
+      refreshBack();
+      if (side) side.insertBefore(back, side.firstChild);
+      on($("langBtn"), refreshBack);
 
-      function board() { return document.querySelector("main.card"); }
-      function shop()  { return document.querySelector("aside.card"); }
-      function onClick(el, fn) { if (el) el.addEventListener("click", fn); }
+      /* shop screen */
+      on($("smShop"), shop);
+      on($("coinPill"), shop);
 
-      /* Shop: the coins pill in the header, and the "Shop" button in the start menu (it clicks the pill) */
-      onClick($("coinPill"), function () { goTo(shop(), true); });
+      /* puzzles screen */
+      on($("smStart"), game);
+      on($("dailyBtn"), game);
+      on($("playDailyCurrentBtn"), game);
+      on($("modalNextBtn"), game);
+      on($("playGrid"), function (e) {
+        if (e.target.closest && e.target.closest(".play-card")) game();
+      });
 
-      /* Game: daily puzzle, picking a game, starting from the menu, next level */
-      onClick($("dailyBtn"), function () { goTo(board(), false); });
-      onClick($("playDailyCurrentBtn"), function () { goTo(board(), false); });
-      onClick($("playGrid"), function (e) { if (e.target.closest && e.target.closest(".play-card")) goTo(board(), false); });
-      onClick($("smStart"), function () { goTo(board(), false); });
-      onClick($("modalNextBtn"), function () { goTo(board(), false); });
+      /* the hidden puzzle must not react to arrow/WASD/undo keys while the shop screen is open */
+      var GAME_KEYS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "w", "W", "a", "A", "s", "S", "d", "D", "z", "Z", "Backspace"];
+      window.addEventListener("keydown", function (e) {
+        if (document.body.getAttribute("data-view") !== "shop") return;
+        var tag = document.activeElement && document.activeElement.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        if (GAME_KEYS.indexOf(e.key) > -1) e.stopPropagation();
+      }, true);
+
+      setView("game");
     })();
   </script>
 </body>
