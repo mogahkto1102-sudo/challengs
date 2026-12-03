@@ -1,3 +1,5 @@
+
+```html
 <!DOCTYPE html>
 <html lang="ar" dir="ltr">
 <head>
@@ -665,7 +667,7 @@
         <div class="logo" id="brandLogo">🧩</div>
         <div class="ar-text">
           <h1 id="titleTxt">مركز الألغاز المنطقية 100,000</h1>
-          <small id="subtitleTxt">4 ألعاب × 100,000 مستوى • 1,000 شكل و 1,000 لون</small>
+          <small id="subtitleTxt">5 ألعاب × 100,000 مستوى • 1,000 شكل و 1,000 لون</small>
         </div>
       </div>
       <div class="controls-row">
@@ -765,11 +767,12 @@
 
       <!-- Rules Tab -->
       <div class="tab-panel ar-text" id="tab-rules">
-        <h3 style="margin-bottom:8px;" data-i18n="howToPlay">شرح الألعاب الأربعة</h3>
+        <h3 style="margin-bottom:8px;" data-i18n="howToPlay">شرح الألعاب الخمسة</h3>
         <div class="list-item"><span data-i18n="rPath">🧩 المسار الكمي: صل جميع المربعات بخط واحد متبعاً الأرقام والأسهم والبوابات.</span></div>
         <div class="list-item"><span data-i18n="rPipes">🔌 دوائر الطاقة: اضغط لتدوير الأنابيب وتوصيل ⚡ بكل البطاريات 🔋 دون تسريب.</span></div>
         <div class="list-item"><span data-i18n="rLights">💡 مصفوفة الأنوار: اضغط على مربع لعكس إضاءته وجيرانه حتى تضيء كل المربعات.</span></div>
         <div class="list-item"><span data-i18n="rSlide">🔢 ترتيب الأرقام: حرّك الأرقام لتترتب من 1 إلى النهاية من الشمال لليمين.</span></div>
+        <div class="list-item"><span data-i18n="rFlow">🌈 تدفق الألوان: صل كل زوج من الأرقام المتشابهة بخط دون تقاطع مع ملء كل الشبكة.</span></div>
         <p class="muted-note">⏱ المؤقت يبدأ تلقائياً فور أول حركة تقوم بها في اللغز.</p>
       </div>
 
@@ -884,7 +887,8 @@
         path:   { id: "path",   icon: "🧩", ar: "المسار الكمي",   en: "Quantum Path",   descAr: "وصّل كل المربعات بخط واحد متواصل", descEn: "Connect all tiles in one continuous line" },
         pipes:  { id: "pipes",  icon: "🔌", ar: "دوائر الطاقة",   en: "Circuit Pipes",  descAr: "دوّر الأنابيب لتشغيل كل البطاريات", descEn: "Rotate pipes to power every core" },
         lights: { id: "lights", icon: "💡", ar: "مصفوفة الأنوار", en: "Logic Lights",   descAr: "أضئ جميع المربعات بذكاء",          descEn: "Turn every open tile ON" },
-        slide:  { id: "slide",  icon: "🔢", ar: "ترتيب الأرقام",  en: "Sliding Matrix", descAr: "رتّب الأرقام من الشمال لليمين",    descEn: "Order numbers left-to-right" }
+        slide:  { id: "slide",  icon: "🔢", ar: "ترتيب الأرقام",  en: "Sliding Matrix", descAr: "رتّب الأرقام من الشمال لليمين",    descEn: "Order numbers left-to-right" },
+        flow:   { id: "flow",   icon: "🌈", ar: "تدفق الألوان",   en: "Color Flow",     descAr: "وصّل الأزواج المتشابهة دون تقاطع", descEn: "Link matching pairs without crossing" }
       };
 
       const BASE_THEMES = [
@@ -995,16 +999,17 @@
       const I18N = {
         ar: {
           title: "مركز الألغاز المنطقية 100,000",
-          subtitle: "4 ألعاب × 100,000 مستوى • 1,000 شكل و 1,000 لون",
+          subtitle: "5 ألعاب × 100,000 مستوى • 1,000 شكل و 1,000 لون",
           dailyBtn: "لغز اليوم", go: "انتقال", progress: "التقدم", moves: "الحركات", time: "الوقت", coinsLabel: "العملات",
           undo: "تراجع", reset: "إعادة اللغز",
           tabShop: "🎨 المتجر", tabRules: "📖 القواعد", tabMulti: "⚔️ منافسة", tabLeader: "🏆 الصدارة", tabSync: "☁️ المزامنة",
           shopTitle: "متجر الـ 1,000 شكل ولون",
-          howToPlay: "شرح الألعاب الأربعة",
+          howToPlay: "شرح الألعاب الخمسة",
           rPath: "🧩 المسار الكمي: صل جميع المربعات بخط واحد متبعاً الأرقام والأسهم والبوابات.",
           rPipes: "🔌 دوائر الطاقة: اضغط لتدوير الأنابيب وتوصيل ⚡ بكل البطاريات 🔋 دون تسريب.",
           rLights: "💡 مصفوفة الأنوار: اضغط على مربع لعكس إضاءته وجيرانه حتى تضيء كل المربعات.",
           rSlide: "🔢 ترتيب الأرقام: حرّك الأرقام لتترتب من 1 إلى النهاية من الشمال لليمين.",
+          rFlow: "🌈 تدفق الألوان: صل كل زوج من الأرقام المتشابهة بخط دون تقاطع مع ملء كل الشبكة.",
           multiTitle: "سباق الألغاز المباشر", multiDesc: "تسابق لحل نفس اللغز ضد منافس ذكي أو افتح نفس الغرفة في تبويب آخر!",
           startAi: "🤖 ضد الذكاء", joinRoom: "🌐 غرفة", you: "أنت",
           dailyBoardTitle: "ترتيب لغز اليوم", shareScore: "📤 مشاركة نتيجتي",
@@ -1023,16 +1028,17 @@
         },
         en: {
           title: "Puzzle Hub 100,000",
-          subtitle: "4 Games × 100,000 Levels • 1,000 Shapes & 1,000 Colors",
+          subtitle: "5 Games × 100,000 Levels • 1,000 Shapes & 1,000 Colors",
           dailyBtn: "Daily", go: "Go", progress: "Progress", moves: "Moves", time: "Time", coinsLabel: "Coins",
           undo: "Undo", reset: "Reset",
           tabShop: "🎨 Shop", tabRules: "📖 Rules", tabMulti: "⚔️ Rival", tabLeader: "🏆 Daily", tabSync: "☁️ Sync",
           shopTitle: "1,000 Shapes & Colors Shop",
-          howToPlay: "4 Puzzle Modes",
+          howToPlay: "5 Puzzle Modes",
           rPath: "🧩 Quantum Path: Connect all open tiles in one continuous line.",
           rPipes: "🔌 Circuit Pipes: Rotate pipes to power every 🔋 from ⚡ with zero leaks.",
           rLights: "💡 Logic Lights: Tap tiles to toggle cross neighbors until all tiles glow.",
           rSlide: "🔢 Sliding Matrix: Slide tiles into 1..N order from left to right.",
+          rFlow: "🌈 Color Flow: Connect matching colored pairs without crossing and fill the grid.",
           multiTitle: "Live Puzzle Race", multiDesc: "Race AI or another browser tab on the exact same puzzle!",
           startAi: "🤖 vs AI", joinRoom: "🌐 Room", you: "You",
           dailyBoardTitle: "Daily Leaderboard", shareScore: "📤 Share Score",
@@ -1095,7 +1101,7 @@
       const DEFAULT_SAVE = {
         lang: "ar",
         mode: "path",
-        modeLevels: { path: 1, pipes: 1, lights: 1, slide: 1 },
+        modeLevels: { path: 1, pipes: 1, lights: 1, slide: 1, flow: 1 },
         coins: 80,
         score: 0,
         solvedCount: 0,
@@ -1128,7 +1134,7 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch (_) {}
       }
 
-      /* ===================== 4. HELPERS & 4×100K GENERATORS ===================== */
+      /* ===================== 4. HELPERS & 5×100K GENERATORS ===================== */
       const keyOf = (r, c) => `${r},${c}`;
       const isAdj = (a, b) => Math.abs(a.r - b.r) + Math.abs(a.c - b.c) === 1;
       const DIRS = [{ dr: -1, dc: 0, bit: 1, opp: 4 }, { dr: 0, dc: 1, bit: 2, opp: 8 }, { dr: 1, dc: 0, bit: 4, opp: 1 }, { dr: 0, dc: -1, bit: 8, opp: 2 }];
@@ -1383,6 +1389,75 @@
         };
       }
 
+      const FLOW_COLORS = ["#ef4444", "#3b82f6", "#22c55e", "#f59e0b", "#a855f7", "#06b6d4", "#ec4899"];
+
+      function generateFlowLevel(lvl, seed) {
+        const rng = mulberry32(seed);
+        let size = 3, numPairs = 3;
+        if (lvl <= 25)        { size = 3; numPairs = 3; }
+        else if (lvl <= 250)  { size = 4; numPairs = 3 + (lvl % 2); }
+        else if (lvl <= 5000) { size = 5; numPairs = 4 + (lvl % 2); }
+        else if (lvl <= 35000){ size = 6; numPairs = 5 + (lvl % 2); }
+        else                  { size = 7; numPairs = 6 + (lvl % 2); }
+
+        const total = size * size;
+        let bestPairs = null;
+
+        for (let attempt = 0; attempt < 12; attempt++) {
+          let path = [];
+          for (let r = 0; r < size; r++) {
+            if (r % 2 === 0) for (let c = 0; c < size; c++) path.push({ r, c });
+            else for (let c = size - 1; c >= 0; c--) path.push({ r, c });
+          }
+          for (let it = 0; it < 50 + total * 5; it++) {
+            if (rng() < 0.5) path.reverse();
+            const tail = path[path.length - 1], cand = [];
+            for (let i = 0; i < path.length - 2; i++) if (isAdj(tail, path[i])) cand.push(i);
+            if (cand.length) {
+              const k = cand[Math.floor(rng() * cand.length)];
+              let l = k + 1, r = path.length - 1;
+              while (l < r) { [path[l], path[r]] = [path[r], path[l]]; l++; r--; }
+            }
+          }
+
+          const lengths = Array(numPairs).fill(3);
+          let rem = total - numPairs * 3;
+          while (rem > 0) {
+            lengths[Math.floor(rng() * numPairs)]++;
+            rem--;
+          }
+
+          const segs = [];
+          let cursor = 0, adjEndpoints = 0;
+          for (let i = 0; i < numPairs; i++) {
+            const seg = path.slice(cursor, cursor + lengths[i]);
+            cursor += lengths[i];
+            if (isAdj(seg[0], seg[seg.length - 1])) adjEndpoints++;
+            segs.push(seg);
+          }
+          bestPairs = segs;
+          if (adjEndpoints === 0) break;
+        }
+
+        const endpoints = new Map();
+        const pairs = bestPairs.map((seg, i) => {
+          const a = { ...seg[0] }, b = { ...seg[seg.length - 1] };
+          endpoints.set(keyOf(a.r, a.c), i);
+          endpoints.set(keyOf(b.r, b.c), i);
+          return { colorIdx: i, color: FLOW_COLORS[i % FLOW_COLORS.length], a, b, solPath: seg };
+        });
+
+        return {
+          mode: "flow", levelNum: lvl, rows: size, cols: size,
+          tierIdx: Math.min(5, size - 3),
+          pairs, endpoints,
+          paths: Array.from({ length: pairs.length }, () => []),
+          activeColor: null,
+          lastColor: 0,
+          history: []
+        };
+      }
+
       function generatePuzzle(mode, lvlNum, customSeed = null) {
         const effLvl = customSeed ? (customSeed % 100000) + 1 : lvlNum;
         const seed = customSeed || hashStr(`${mode.toUpperCase()}-LVL-${effLvl}`);
@@ -1392,7 +1467,8 @@
         if (mode === "path") p = generatePathLevel(effLvl, seed);
         else if (mode === "pipes") p = generatePipesLevel(effLvl, seed);
         else if (mode === "lights") p = generateLightsLevel(effLvl, seed);
-        else p = generateSlideLevel(effLvl, seed);
+        else if (mode === "slide") p = generateSlideLevel(effLvl, seed);
+        else p = generateFlowLevel(effLvl, seed);
         p.featuredPU = featuredPU;
         return p;
       }
@@ -1809,6 +1885,95 @@
         checkWin();
       }
 
+      function isFlowPairConnected(ci) {
+        const path = puzzle.paths[ci], pair = puzzle.pairs[ci];
+        if (!path || path.length < 2) return false;
+        const first = path[0], last = path[path.length - 1];
+        return (
+          (first.r === pair.a.r && first.c === pair.a.c && last.r === pair.b.r && last.c === pair.b.c) ||
+          (first.r === pair.b.r && first.c === pair.b.c && last.r === pair.a.r && last.c === pair.a.c)
+        );
+      }
+
+      function getFlowOwner(r, c) {
+        for (let ci = 0; ci < puzzle.paths.length; ci++) {
+          const idx = puzzle.paths[ci].findIndex(p => p.r === r && p.c === c);
+          if (idx !== -1) return { ci, idx };
+        }
+        return null;
+      }
+
+      function flowDown(r, c) {
+        const k = keyOf(r, c);
+        const ep = puzzle.endpoints.get(k);
+        if (ep !== undefined) {
+          puzzle.history.push(puzzle.paths.map(arr => arr.map(p => ({ ...p }))));
+          puzzle.activeColor = ep;
+          puzzle.lastColor = ep;
+          puzzle.paths[ep] = [{ r, c }];
+          ensureTimerStarted();
+          hintCells.delete(k);
+          sfx.play(420 + ep * 40, 0.05);
+          renderBoardState();
+          return;
+        }
+        const owner = getFlowOwner(r, c);
+        if (owner) {
+          puzzle.history.push(puzzle.paths.map(arr => arr.map(p => ({ ...p }))));
+          puzzle.activeColor = owner.ci;
+          puzzle.lastColor = owner.ci;
+          puzzle.paths[owner.ci] = puzzle.paths[owner.ci].slice(0, owner.idx + 1);
+          ensureTimerStarted();
+          sfx.play(360, 0.04);
+          renderBoardState();
+        }
+      }
+
+      function flowMove(r, c) {
+        const ci = puzzle.activeColor;
+        if (ci === null || ci === undefined) return;
+        const path = puzzle.paths[ci];
+        if (!path.length) return;
+        const head = path[path.length - 1];
+        if (head.r === r && head.c === c) return;
+
+        const selfIdx = path.findIndex(p => p.r === r && p.c === c);
+        if (selfIdx !== -1) {
+          if (selfIdx < path.length - 1) {
+            puzzle.paths[ci] = path.slice(0, selfIdx + 1);
+            sfx.play(320, 0.04);
+            renderBoardState();
+          }
+          return;
+        }
+
+        if (isFlowPairConnected(ci)) return;
+        if (!isAdj(head, { r, c })) return;
+
+        const k = keyOf(r, c);
+        const ep = puzzle.endpoints.get(k);
+        if (ep !== undefined && ep !== ci) {
+          sfx.play(180, 0.06, "sawtooth");
+          return;
+        }
+
+        const owner = getFlowOwner(r, c);
+        if (owner && owner.ci !== ci) {
+          puzzle.paths[owner.ci] = puzzle.paths[owner.ci].slice(0, owner.idx);
+        }
+
+        ensureTimerStarted();
+        path.push({ r, c });
+        movesCount++;
+        hintCells.delete(k);
+
+        if (isFlowPairConnected(ci)) sfx.play(760, 0.09, "triangle");
+        else sfx.play(440 + path.length * 12, 0.04);
+
+        renderBoardState();
+        checkWin();
+      }
+
       function getProgressPct() {
         if (!puzzle) return 0;
         if (puzzle.mode === "path") return Math.round((puzzle.userPath.length / puzzle.solution.length) * 100);
@@ -1820,6 +1985,14 @@
           let on = 0;
           for (let r = 0; r < puzzle.rows; r++) for (let c = 0; c < puzzle.cols; c++) if (!puzzle.walls.has(keyOf(r, c)) && puzzle.grid[r][c]) on++;
           return Math.round((on / puzzle.openCount) * 100);
+        }
+        if (puzzle.mode === "flow") {
+          let conn = 0;
+          for (let i = 0; i < puzzle.pairs.length; i++) if (isFlowPairConnected(i)) conn++;
+          const covered = new Set();
+          puzzle.paths.forEach(arr => arr.forEach(p => covered.add(keyOf(p.r, p.c))));
+          const total = puzzle.rows * puzzle.cols;
+          return Math.round(((conn / puzzle.pairs.length) * 0.75 + (covered.size / total) * 0.25) * 100);
         }
         const total = puzzle.rows * puzzle.cols;
         let ok = 0;
@@ -1833,7 +2006,18 @@
         if (puzzle.mode === "path") won = puzzle.userPath.length === puzzle.solution.length && getHighestCheckpointVisited() === puzzle.maxCheckpoint;
         else if (puzzle.mode === "pipes") won = evaluatePipes().won;
         else if (puzzle.mode === "lights") won = getProgressPct() === 100;
-        else won = puzzle.board.every((v, i) => v === (i + 1) % (puzzle.rows * puzzle.cols));
+        else if (puzzle.mode === "flow") {
+          let allConn = true;
+          for (let i = 0; i < puzzle.pairs.length; i++) {
+            if (!isFlowPairConnected(i)) { allConn = false; break; }
+          }
+          if (allConn) {
+            const covered = new Set();
+            puzzle.paths.forEach(arr => arr.forEach(p => covered.add(keyOf(p.r, p.c))));
+            if (covered.size === puzzle.rows * puzzle.cols) won = true;
+            else showToast(save.lang === "ar" ? "املأ جميع المربعات الفارغة أيضاً!" : "Fill all remaining empty tiles too!");
+          }
+        } else won = puzzle.board.every((v, i) => v === (i + 1) % (puzzle.rows * puzzle.cols));
 
         if (!won) return;
         solvedThisRun = true;
@@ -1876,6 +2060,10 @@
           if (!p) return;
           stepLights(p.r, p.c, false);
           return;
+        } else if (puzzle.mode === "flow") {
+          const prev = puzzle.history.pop();
+          if (!prev) return;
+          puzzle.paths = prev;
         } else if (puzzle.mode === "slide") {
           const prevE = puzzle.history.pop();
           if (!prevE) return;
@@ -1927,6 +2115,31 @@
           else if (type === "surge") {
             ensureTimerStarted();
             taps.slice(0, 2).forEach(k => { const [r, c] = k.split(",").map(Number); stepLights(r, c, true); });
+          }
+        } else if (puzzle.mode === "flow") {
+          let targetIdx = puzzle.pairs.findIndex((_, i) => !isFlowPairConnected(i));
+          if (targetIdx === -1) {
+            targetIdx = puzzle.pairs.findIndex((pr, i) => puzzle.paths[i].length !== pr.solPath.length);
+          }
+          if (targetIdx !== -1) {
+            const pr = puzzle.pairs[targetIdx];
+            if (type === "reveal") {
+              pr.solPath.forEach(p => hintCells.add(keyOf(p.r, p.c)));
+            } else if (type === "anchor") {
+              const mid = pr.solPath[Math.floor(pr.solPath.length / 2)];
+              hintCells.add(keyOf(mid.r, mid.c));
+            } else if (type === "surge") {
+              ensureTimerStarted();
+              puzzle.history.push(puzzle.paths.map(arr => arr.map(p => ({ ...p }))));
+              const solSet = new Set(pr.solPath.map(p => keyOf(p.r, p.c)));
+              puzzle.paths.forEach((arr, oi) => {
+                if (oi === targetIdx) return;
+                const cut = arr.findIndex(p => solSet.has(keyOf(p.r, p.c)));
+                if (cut !== -1) puzzle.paths[oi] = arr.slice(0, cut);
+              });
+              puzzle.paths[targetIdx] = pr.solPath.map(p => ({ ...p }));
+              pr.solPath.forEach(p => hintCells.delete(keyOf(p.r, p.c)));
+            }
           }
         } else if (puzzle.mode === "slide") {
           if ((type === "reveal" || type === "anchor") && puzzle.solveStack.length) {
@@ -2010,6 +2223,15 @@
               if (puzzle.portalOut && puzzle.portalOut.r === r && puzzle.portalOut.c === c) {
                 const pt = document.createElement("span"); pt.className = "portal-tag out"; pt.textContent = "OUT"; cell.appendChild(pt);
               }
+            } else if (puzzle.mode === "flow") {
+              const ep = puzzle.endpoints.get(k);
+              if (ep !== undefined) {
+                const b = document.createElement("div");
+                b.className = "checkpoint-badge";
+                b.style.background = puzzle.pairs[ep].color;
+                b.textContent = ep + 1;
+                cell.appendChild(b);
+              }
             }
             gridEl.appendChild(cell);
           }
@@ -2043,6 +2265,28 @@
           }
           segs.forEach(pts => {
             if (pts.length >= 2) svgEl.innerHTML += `<polyline points="${pts.join(" ")}" fill="none" stroke="url(#pg)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>`;
+          });
+        } else if (puzzle.mode === "flow") {
+          const cellOwner = new Map();
+          puzzle.paths.forEach((arr, ci) => arr.forEach(p => cellOwner.set(keyOf(p.r, p.c), puzzle.pairs[ci].color)));
+          children.forEach(el => {
+            const k = keyOf(Number(el.dataset.r), Number(el.dataset.c));
+            const col = cellOwner.get(k);
+            el.style.backgroundColor = col ? `color-mix(in srgb, ${col} 22%, var(--cell-bg))` : "";
+            el.style.borderColor = col || "";
+            el.classList.toggle("hint-glow", hintCells.has(k));
+            const ep = puzzle.endpoints.get(k);
+            if (ep !== undefined) {
+              const b = el.querySelector(".checkpoint-badge");
+              if (b) b.classList.toggle("passed", isFlowPairConnected(ep));
+            }
+          });
+          svgEl.setAttribute("viewBox", `0 0 ${puzzle.cols * 100} ${puzzle.rows * 100}`);
+          svgEl.innerHTML = "";
+          puzzle.paths.forEach((arr, ci) => {
+            if (arr.length < 2) return;
+            const pts = arr.map(p => `${p.c * 100 + 50},${p.r * 100 + 50}`).join(" ");
+            svgEl.innerHTML += `<polyline points="${pts}" fill="none" stroke="${puzzle.pairs[ci].color}" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>`;
           });
         } else if (puzzle.mode === "pipes") {
           const ev = evaluatePipes();
@@ -2155,17 +2399,20 @@
         const pos = cellFromPointer(e.clientX, e.clientY);
         if (!pos) return;
         if (puzzle.mode === "path") { isDragging = true; stepPath(pos.r, pos.c); }
+        else if (puzzle.mode === "flow") { isDragging = true; flowDown(pos.r, pos.c); }
         else if (puzzle.mode === "pipes") stepPipes(pos.r, pos.c);
         else if (puzzle.mode === "lights") stepLights(pos.r, pos.c);
         else if (puzzle.mode === "slide") stepSlide(pos.r, pos.c);
       });
       window.addEventListener("pointermove", (e) => {
-        if (!isDragging || puzzle.mode !== "path") return;
+        if (!isDragging) return;
         const pos = cellFromPointer(e.clientX, e.clientY);
-        if (pos) stepPath(pos.r, pos.c);
+        if (!pos) return;
+        if (puzzle.mode === "path") stepPath(pos.r, pos.c);
+        else if (puzzle.mode === "flow") flowMove(pos.r, pos.c);
       });
-      window.addEventListener("pointerup", () => { isDragging = false; });
-      window.addEventListener("pointercancel", () => { isDragging = false; });
+      window.addEventListener("pointerup", () => { isDragging = false; if (puzzle && puzzle.mode === "flow") puzzle.activeColor = null; });
+      window.addEventListener("pointercancel", () => { isDragging = false; if (puzzle && puzzle.mode === "flow") puzzle.activeColor = null; });
 
       window.addEventListener("keydown", (e) => {
         if (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA") return;
@@ -2175,6 +2422,14 @@
           if (puzzle.mode === "path") {
             const h = puzzle.userPath[puzzle.userPath.length - 1];
             stepPath(h.r + map[e.key][0], h.c + map[e.key][1]);
+          } else if (puzzle.mode === "flow") {
+            const ci = puzzle.activeColor !== null ? puzzle.activeColor : puzzle.lastColor;
+            const arr = puzzle.paths[ci];
+            if (arr && arr.length) {
+              puzzle.activeColor = ci;
+              const h = arr[arr.length - 1];
+              flowMove(h.r + map[e.key][0], h.c + map[e.key][1]);
+            }
           } else if (puzzle.mode === "slide") {
             stepSlide(puzzle.empty.r - map[e.key][0], puzzle.empty.c - map[e.key][1]);
           }
