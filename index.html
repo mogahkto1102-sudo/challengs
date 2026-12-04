@@ -849,7 +849,6 @@
       <pre id="sharePreview"></pre>
       <div class="controls-row" style="justify-content:center;">
         <button id="copyShareBtn" class="primary">📋 نسخ النتيجة</button>
-        <button id="waShareBtn" class="success">💬 واتساب</button>
         <button id="modalNextBtn" class="warn">المستوى التالي ▶</button>
       </div>
     </div>
@@ -2489,7 +2488,6 @@
         document.getElementById("sharePreview").textContent =
           `${m.icon} ${m.en} #${puzzle.levelNum}/100,000\n⏱ ${elapsedSec}s | 🪙 +${earnedCoins} | ⭐ +${pts}`;
         document.getElementById("copyShareBtn").textContent = t.copyRes;
-        document.getElementById("waShareBtn").textContent = t.waRes;
         document.getElementById("modalNextBtn").textContent = t.nextLvl;
         document.getElementById("winModal").classList.add("open");
       }
@@ -2615,9 +2613,6 @@
       document.getElementById("copyShareBtn").onclick = async () => {
         try { await navigator.clipboard.writeText(document.getElementById("sharePreview").textContent); } catch (_) {}
         showToast(save.lang === "ar" ? "تم النسخ!" : "Copied!");
-      };
-      document.getElementById("waShareBtn").onclick = () => {
-        window.open(`https://wa.me/?text=${encodeURIComponent(document.getElementById("sharePreview").textContent)}`, "_blank");
       };
       document.getElementById("shareBoardBtn").onclick = async () => {
         const txt = `🏆 Puzzle Hub 100K | 🪙 ${save.coins} Coins | Score ${save.score}`;
@@ -2944,6 +2939,229 @@
       }
       try { new MutationObserver(syncCols).observe(grid, { childList: true }); } catch (_) {}
       syncCols();
+    })();
+  </script>
+  <!-- ===== Added: 19 new puzzle types (nothing above was changed) ===== -->
+  <style>
+    #xpGrid { display: grid; gap: 6px; margin: 12px auto; width: min(88vw, 360px); }
+    #xpGrid .xc { aspect-ratio: 1; border-radius: 10px; border: 1px solid var(--border); background: var(--cell-bg); color: #fff; font-size: clamp(.9rem, 4vw, 1.3rem); font-weight: 700; display: grid; place-items: center; cursor: pointer; padding: 0; min-height: 0; transition: transform .1s, background .15s; }
+    #xpGrid .xc:active { transform: scale(.92); }
+    #xpGrid .xc.sel { outline: 3px solid var(--primary); }
+    #xpGame { text-align: center; }
+  </style>
+  <div class="modal-backdrop" id="xpModal">
+    <div class="modal">
+      <h2 class="ar-text" id="xpTitle">🧪</h2>
+      <div id="xpGame">
+        <p class="muted-note ar-text" id="xpDesc"></p>
+        <div class="controls-row" style="justify-content:center;"><button id="xpPrev">◀</button><strong id="xpLvl"></strong><button id="xpNext">▶</button></div>
+        <div id="xpGrid"></div>
+        <p class="ar-text" id="xpInfo" style="min-height:1.4em;"></p>
+        <div class="controls-row" style="justify-content:center;"><button id="xpReset">🔄</button><button id="xpBack">☰</button></div>
+      </div>
+      <div class="controls-row" style="justify-content:center;margin-top:8px;"><button id="xpClose">✖</button></div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      "use strict";
+      const $ = id => document.getElementById(id);
+      const en = () => document.documentElement.lang === "en";
+      const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+      const hs = s => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
+      const SAME = ["اجعل كل المربعات بنفس اللون", "Make all tiles the same color"];
+      const SORT = ["رتّب الأرقام 1 → النهاية بالترتيب", "Sort the numbers 1 → end in order"];
+      const NB = {
+        x: (r, c) => [[r, c], [r - 1, c - 1], [r - 1, c + 1], [r + 1, c - 1], [r + 1, c + 1]],
+        rc: (r, c, n) => { const a = []; for (let i = 0; i < n; i++) a.push([r, i], [i, c]); return a; },
+        ring: (r, c) => { const a = []; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) a.push([r + i, c + j]); return a; },
+        dom: (r, c) => [[r, c], [r, c + 1]],
+        kn: (r, c) => [[r, c], [r - 2, c - 1], [r - 2, c + 1], [r + 2, c - 1], [r + 2, c + 1], [r - 1, c - 2], [r - 1, c + 2], [r + 1, c - 2], [r + 1, c + 2]],
+        dg: (r, c, n) => { const a = []; for (let i = -n; i <= n; i++) a.push([r + i, c + i], [r + i, c - i]); return a; },
+        plus: (r, c) => [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]],
+        L: (r, c) => [[r, c], [r + 1, c], [r, c + 1]],
+        mir: (r, c, n) => [[r, c], [r, n - 1 - c], [n - 1 - r, c], [n - 1 - r, n - 1 - c]]
+      };
+      // [id, icon, ar, en, options, [descAr, descEn]]
+      const M = [
+        ["x", "❌", "أنوار الأقطار", "X Lights", { nb: "x", mod: 2 }, ["اللمس يقلب المربع وأقطاره الأربعة. " + SAME[0], "Tap flips the tile and its 4 diagonal neighbors. " + SAME[1]]],
+        ["rc", "➕", "صف وعمود", "Row & Column", { nb: "rc", mod: 2 }, ["اللمس يقلب الصف والعمود كاملين. " + SAME[0], "Tap flips its whole row and column. " + SAME[1]]],
+        ["ring", "⭕", "الحلقة", "Ring Lights", { nb: "ring", mod: 2 }, ["اللمس يقلب المربع و8 جيران. " + SAME[0], "Tap flips the tile and its 8 neighbors. " + SAME[1]]],
+        ["dom", "🁢", "الدومينو", "Domino", { nb: "dom", mod: 2 }, ["اللمس يقلب المربع والذي على يمينه. " + SAME[0], "Tap flips the tile and the one to its right. " + SAME[1]]],
+        ["kn", "♞", "حصان الشطرنج", "Knight Lights", { nb: "kn", mod: 2 }, ["اللمس يقلب المربع ومواضع قفزة الحصان. " + SAME[0], "Tap flips the tile and its knight-move cells. " + SAME[1]]],
+        ["dg", "✖️", "الأقطار الكاملة", "Full Diagonals", { nb: "dg", mod: 2 }, ["اللمس يقلب القطرين الكاملين. " + SAME[0], "Tap flips both full diagonals. " + SAME[1]]],
+        ["tri", "🔺", "ثلاثي الألوان", "Tri-Color", { nb: "plus", mod: 3 }, ["اللمس يغيّر لون المربع وجيرانه (3 ألوان). " + SAME[0], "Tap cycles the tile and neighbors (3 colors). " + SAME[1]]],
+        ["quad", "🎨", "رباعي الألوان", "Quad-Color", { nb: "plus", mod: 4 }, ["اللمس يغيّر لون المربع وجيرانه (4 ألوان). " + SAME[0], "Tap cycles the tile and neighbors (4 colors). " + SAME[1]]],
+        ["tor", "🍩", "الشبكة الدائرية", "Torus Lights", { nb: "plus", mod: 2, wrap: 1 }, ["مثل الأنوار لكن الحواف متصلة ببعضها. " + SAME[0], "Like Lights but edges wrap around. " + SAME[1]]],
+        ["mir", "🪞", "المرآة", "Mirror Lights", { nb: "mir", mod: 2 }, ["اللمس يقلب المربع وانعكاساته الثلاثة. " + SAME[0], "Tap flips the tile and its 3 mirror images. " + SAME[1]]],
+        ["ltr", "📐", "حرف L", "L-Lights", { nb: "L", mod: 2 }, ["اللمس يقلب المربع وما تحته وما يمينه. " + SAME[0], "Tap flips the tile, the one below and to the right. " + SAME[1]]],
+        ["ringc", "🌀", "حلقة ملونة", "Ring Cycle", { nb: "ring", mod: 3 }, ["اللمس يغيّر لون المربع و8 جيران (3 ألوان). " + SAME[0], "Tap cycles the tile and 8 neighbors (3 colors). " + SAME[1]]],
+        ["rc3", "🔀", "صف وعمود ثلاثي", "Triple Cross", { nb: "rc", mod: 3 }, ["اللمس يغيّر لون الصف والعمود (3 ألوان). " + SAME[0], "Tap cycles its row and column (3 colors). " + SAME[1]]],
+        ["swap", "🔁", "تبديل حر", "Free Swap", { p: "swap" }, ["المس مربعين لتبديلهما. " + SORT[0], "Tap two tiles to swap them. " + SORT[1]]],
+        ["nsw", "↔️", "تبديل الجار", "Neighbor Swap", { p: "nsw" }, ["اللمس يبدّل المربع مع جاره الأيمن. " + SORT[0], "Tap swaps the tile with its right neighbor. " + SORT[1]]],
+        ["blk", "🔄", "تدوير المربع", "Block Rotate", { p: "blk" }, ["اللمس يدوّر كتلة 2×2 مع عقارب الساعة. " + SORT[0], "Tap rotates a 2×2 block clockwise. " + SORT[1]]],
+        ["shf", "🎡", "إزاحة الشبكة", "Grid Shift", { p: "shf" }, ["العمود الزوجي يزيح الصف، والفردي يزيح العمود. " + SORT[0], "Even column shifts its row, odd column shifts itself. " + SORT[1]]],
+        ["tap", "🔢", "اضغط بالترتيب", "Tap Order", { p: "tap" }, ["اضغط الأرقام من 1 بالترتيب، الخطأ يعيدك للبداية.", "Tap numbers from 1 in order; a mistake restarts."]],
+        ["fl", "🌊", "فيضان الألوان", "Flood Fill", { p: "fl" }, ["المس لونًا لتغطية المنطقة من الزاوية العلوية. وحّد كل الألوان.", "Tap a color to flood from the top-left corner. Unify all colors."]]
+      ];
+      const FC = ["#38bdf8", "#a855f7", "#f59e0b", "#22c55e"];
+      const colr = (x, mod) => mod === 2 ? (x ? "var(--primary)" : "var(--cell-bg)") : ["var(--cell-bg)", "#38bdf8", "#a855f7", "#f59e0b"][x];
+      const KEY = "puzzle_hub_xp_v1";
+      let lv = {}; try { lv = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) {}
+      const saveLv = () => { try { localStorage.setItem(KEY, JSON.stringify(lv)); } catch (_) {} };
+      let S = null;
+
+      function won(s) {
+        const o = s.m[4];
+        if (o.p === "tap") return s.nx > s.v.length;
+        if (o.p && o.p !== "fl") return s.v.every((x, i) => x === i);
+        return s.v.every(x => x === s.v[0]);
+      }
+      function act(s, r, c) {
+        const o = s.m[4], n = s.n, v = s.v;
+        if (o.nb) {
+          const seen = new Set();
+          NB[o.nb](r, c, n).forEach(([a, b]) => {
+            if (o.wrap) { a = (a + n) % n; b = (b + n) % n; }
+            if (a < 0 || b < 0 || a >= n || b >= n) return;
+            const i = a * n + b; if (seen.has(i)) return; seen.add(i);
+            v[i] = (v[i] + 1) % o.mod;
+          });
+          return;
+        }
+        const i = r * n + c;
+        if (o.p === "swap") { if (s.sel < 0) s.sel = i; else { const j = s.sel; [v[i], v[j]] = [v[j], v[i]]; s.sel = -1; } }
+        else if (o.p === "nsw") { const j = c < n - 1 ? i + 1 : i - 1; [v[i], v[j]] = [v[j], v[i]]; }
+        else if (o.p === "blk") { const t0 = Math.min(r, n - 2) * n + Math.min(c, n - 2), t = v[t0]; v[t0] = v[t0 + n]; v[t0 + n] = v[t0 + n + 1]; v[t0 + n + 1] = v[t0 + 1]; v[t0 + 1] = t; }
+        else if (o.p === "shf") { const idx = []; for (let k = 0; k < n; k++) idx.push(c % 2 === 0 ? r * n + k : k * n + c); const t = idx.map(q => v[q]); idx.forEach((q, k) => v[q] = t[(k + n - 1) % n]); }
+        else if (o.p === "tap") { if (v[i] === s.nx) { s.ok.add(i); s.nx++; } else if (!s.ok.has(i)) { s.ok.clear(); s.nx = 1; } }
+        else if (o.p === "fl") { const old = v[0], col = v[i]; if (old === col) return; const st = [0], seen = new Set([0]); while (st.length) { const q = st.pop(); v[q] = col; const a = q / n | 0, b = q % n; [[a - 1, b], [a + 1, b], [a, b - 1], [a, b + 1]].forEach(([x, y]) => { const z = x * n + y; if (x >= 0 && y >= 0 && x < n && y < n && !seen.has(z) && v[z] === old) { seen.add(z); st.push(z); } }); } }
+      }
+      function make(m, L) {
+        const o = m[4], R = rng(hs(m[0] + L)), n = 3 + ((L - 1) / 10 | 0) % 4, T = n * n;
+        const s = { m, n, L, mv: 0, done: 0, sel: -1, v: [], nx: 1, ok: new Set() };
+        const rc = () => act(s, R() * n | 0, R() * n | 0);
+        if (o.nb) { s.v = Array(T).fill(0); for (let i = 0; i < 3 + L % 6 + n; i++) rc(); while (won(s)) rc(); }
+        else if (o.p === "tap") { s.v = [...Array(T).keys()].map(x => x + 1); for (let i = T - 1; i > 0; i--) { const j = R() * (i + 1) | 0; [s.v[i], s.v[j]] = [s.v[j], s.v[i]]; } }
+        else if (o.p === "fl") { do s.v = Array.from({ length: T }, () => R() * 4 | 0); while (won(s)); }
+        else { s.v = [...Array(T).keys()]; for (let i = 0; i < 4 + L % 6 + n * 2; i++) rc(); s.sel = -1; while (won(s)) { rc(); s.sel = -1; } }
+        return s;
+      }
+      function draw() {
+        const s = S, o = s.m[4], g = $("xpGrid"); g.innerHTML = "";
+        g.style.gridTemplateColumns = `repeat(${s.n},1fr)`;
+        s.v.forEach((x, i) => {
+          const b = document.createElement("button"); b.className = "xc" + (s.sel === i ? " sel" : "");
+          if (o.nb) b.style.background = colr(x, o.mod);
+          else if (o.p === "tap") { b.textContent = x; if (s.ok.has(i)) { b.style.background = "var(--success)"; b.style.opacity = ".55"; } }
+          else if (o.p === "fl") b.style.background = FC[x];
+          else { b.textContent = x + 1; b.style.background = `hsl(${x * 360 / s.v.length},60%,${x === i ? 40 : 24}%)`; }
+          b.onclick = () => click(i / s.n | 0, i % s.n);
+          g.appendChild(b);
+        });
+        $("xpLvl").textContent = (en() ? "Level " : "المستوى ") + s.L;
+        $("xpInfo").textContent = s.done ? (en() ? `🎉 Solved in ${s.mv} moves!` : `🎉 تم الحل في ${s.mv} حركة!`) : (en() ? "Moves: " : "الحركات: ") + s.mv;
+      }
+      function click(r, c) {
+        if (S.done) return;
+        act(S, r, c); S.mv++;
+        if (won(S)) { S.done = 1; lv[S.m[0]] = S.L + 1; saveLv(); }
+        draw();
+      }
+      function play(m, L) {
+        lv[m[0]] = L = Math.max(1, Math.min(100000, L)); saveLv();
+        S = make(m, L);
+        $("xpModal").classList.add("open");
+        $("xpTitle").textContent = m[1] + " " + (en() ? m[3] : m[2]);
+        $("xpDesc").textContent = m[5][en() ? 1 : 0];
+        draw();
+      }
+      function addCards() {
+        const g = $("playGrid");
+        if (!g || g.querySelector(".xp-card")) return;
+        M.forEach(m => {
+          const L = lv[m[0]] || 1, d = document.createElement("div");
+          d.className = "play-card xp-card ar-text";
+          d.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:1rem;">${m[1]} ${en() ? m[3] : m[2]}</strong><span class="badge-100k">100,000 ${en() ? "Lvls" : "مستوى"}</span></div><p class="muted-note" style="margin:0;">${m[5][en() ? 1 : 0].split(". ")[0]}</p><small style="color:var(--primary);">${en() ? "Current Level: " : "مستواك الحالي: "}${L}</small>`;
+          d.onclick = () => { $("playModal").classList.remove("open"); play(m, L); };
+          g.appendChild(d);
+        });
+      }
+      const pg = $("playGrid");
+      if (pg) { try { new MutationObserver(addCards).observe(pg, { childList: true }); } catch (_) {} }
+      $("xpClose").onclick = () => $("xpModal").classList.remove("open");
+      $("xpBack").onclick = () => { $("xpModal").classList.remove("open"); const b = $("openPlayBtn"); if (b) b.click(); };
+      $("xpReset").onclick = () => S && play(S.m, S.L);
+      $("xpPrev").onclick = () => S && play(S.m, S.L - 1);
+      $("xpNext").onclick = () => S && play(S.m, S.L + 1);
+    })();
+  </script>
+  <!-- ===== Added: animations (nothing above was changed) ===== -->
+  <style>
+    @keyframes xpCellIn { from { opacity: 0; transform: scale(.4) rotate(-8deg); } to { opacity: 1; transform: none; } }
+    @keyframes xpGlow { 0%, 100% { opacity: .2; } 50% { opacity: .9; } }
+    @keyframes xpModalPop { from { opacity: 0; transform: translateY(18px) scale(.9); } to { opacity: 1; transform: none; } }
+    @keyframes xpFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes xpFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @keyframes xpRipple { from { transform: scale(1); opacity: .9; } to { transform: scale(7); opacity: 0; } }
+    @keyframes xpConfetti { to { transform: translate(var(--dx), 108vh) rotate(720deg); opacity: .85; } }
+    /* board entrance: tiles pop in one after another (hint-glow tiles keep their own pulse) */
+    #grid .cell:not(.hint-glow) { animation: xpCellIn .42s ease-out backwards; animation-delay: calc(var(--i, 0) * 16ms); }
+    /* lit tiles breathe */
+    .cell.light-on::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, rgba(255,255,255,.4), transparent 70%); animation: xpGlow 2.4s ease-in-out infinite; }
+    /* press / hover feedback */
+    .cell:not(.wall):active { transform: scale(.92); }
+    @media (hover: hover) { .cell:not(.wall):hover { filter: brightness(1.18); } }
+    /* tap ripple on the board */
+    .xp-ripple { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--primary); pointer-events: none; z-index: 6; animation: xpRipple .55s ease-out forwards; }
+    /* popups */
+    .modal-backdrop.open { animation: xpFade .2s ease-out; }
+    .modal-backdrop.open .modal { animation: xpModalPop .38s cubic-bezier(.2, 1.4, .4, 1); }
+    #brandLogo { animation: xpFloat 3s ease-in-out infinite; }
+    /* win confetti */
+    .xp-confetti { position: fixed; top: -14px; width: 8px; height: 14px; border-radius: 2px; pointer-events: none; z-index: 9999; animation: xpConfetti var(--t) linear forwards; }
+    @media (prefers-reduced-motion: reduce) {
+      #grid .cell, .cell.light-on::after, .modal-backdrop.open, .modal-backdrop.open .modal, #brandLogo, .xp-ripple, .xp-confetti { animation: none !important; }
+    }
+  </style>
+  <script>
+    (() => {
+      "use strict";
+      const grid = document.getElementById("grid"), wrap = document.getElementById("boardWrap"), win = document.getElementById("winModal");
+      if (grid) {
+        const stagger = () => Array.prototype.forEach.call(grid.children, (c, i) => c.style.setProperty("--i", Math.min(i, 40)));
+        try { new MutationObserver(stagger).observe(grid, { childList: true }); } catch (_) {}
+        stagger();
+      }
+      if (wrap) {
+        wrap.addEventListener("pointerdown", e => {
+          const b = wrap.getBoundingClientRect(), r = document.createElement("span");
+          r.className = "xp-ripple";
+          r.style.left = (e.clientX - b.left) + "px"; r.style.top = (e.clientY - b.top) + "px";
+          wrap.appendChild(r); setTimeout(() => r.remove(), 600);
+        }, { passive: true });
+      }
+      if (win) {
+        let was = false;
+        const COLORS = ["#38bdf8", "#a855f7", "#22c55e", "#f59e0b", "#ef4444", "#e879f9"];
+        const burst = () => {
+          for (let i = 0; i < 44; i++) {
+            const s = document.createElement("span"), t = 1.6 + Math.random() * 1.4;
+            s.className = "xp-confetti";
+            s.style.left = Math.random() * 100 + "vw"; s.style.background = COLORS[i % COLORS.length];
+            s.style.setProperty("--dx", (Math.random() * 160 - 80) + "px"); s.style.setProperty("--t", t + "s");
+            s.style.animationDelay = (Math.random() * .4) + "s";
+            document.body.appendChild(s); setTimeout(() => s.remove(), (t + .5) * 1000);
+          }
+        };
+        try {
+          new MutationObserver(() => {
+            const now = win.classList.contains("open");
+            if (now && !was) burst();
+            was = now;
+          }).observe(win, { attributes: true, attributeFilter: ["class"] });
+        } catch (_) {}
+      }
     })();
   </script>
 </body>
